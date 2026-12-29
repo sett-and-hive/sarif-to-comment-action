@@ -46,8 +46,8 @@
 
   // Run during off-hours for non-security updates (security PRs override this)
   "schedule": [
-    "after 8pm every weekday",
-    "before 8am every weekday",
+    "after 1pm every weekday",
+    "before 11am every weekday",
     "every weekend"
   ],
   "timezone": "America/Chicago",
