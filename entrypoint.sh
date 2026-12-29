@@ -76,6 +76,15 @@ if [ "$ODC_SARIF" == "true" ]; then
   fix_odc_sarif
 fi
 
+if [ -x /usr/local/bin/sarif-to-comment ]; then
+  SARIF_TO_COMMENT=/usr/local/bin/sarif-to-comment
+elif [ -x ./node_modules/.bin/sarif-to-comment ]; then
+  SARIF_TO_COMMENT=./node_modules/.bin/sarif-to-comment
+else
+  echo "ERROR: sarif-to-comment executable was not installed"
+  exit 6
+fi
+
 generate_report() {
   local sarif_file="$1"
   local token="$2"
@@ -88,7 +97,7 @@ generate_report() {
   local dry_run="$9"
   local simple="${10}"
 
-  npx @security-alert/sarif-to-comment \
+  "$SARIF_TO_COMMENT" \
     --dryRun "$dry_run" \
     --token "$token" \
     --commentUrl "$comment_url" \
