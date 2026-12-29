@@ -29,7 +29,6 @@ BRANCH=$4
 PR_NUMBER=$5
 TITLE=$6
 SHOW_RULE_DETAILS=$7
-DRY_RUN=$8
 ODC_SARIF=$9
 SIMPLE=${10}
 
@@ -94,8 +93,8 @@ generate_report() {
   local branch="$6"
   local title="$7"
   local show_rule_details="$8"
-  local dry_run="$9"
-  local simple="${10}"
+  local dry_run=true
+  local simple="$9"
 
   "$SARIF_TO_COMMENT" \
     --dryRun "$dry_run" \
@@ -111,7 +110,7 @@ generate_report() {
 }
 
 echo "Capturing report..."
-REPORT_CONTENT=$(generate_report \
+if REPORT_CONTENT=$(generate_report \
   "$SARIF_FILE" \
   "$TOKEN" \
   "$URL" \
@@ -120,9 +119,11 @@ REPORT_CONTENT=$(generate_report \
   "$BRANCH" \
   "$TITLE" \
   "$SHOW_RULE_DETAILS" \
-  "$DRY_RUN" \
-  "$SIMPLE")
-RC=$?
+  "$SIMPLE"); then
+  RC=0
+else
+  RC=$?
+fi
 printf '%s\n' "$REPORT_CONTENT"
 #echo "output={$RC}" >>"$GITHUB_OUTPUT"
 echo "RC = $RC"
