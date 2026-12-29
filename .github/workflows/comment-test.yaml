@@ -48,17 +48,21 @@ jobs:
 
       - name: Integration test of posting SARIF findings via composite action
         if: github.event_name == 'pull_request'
-        uses: ./composite # use the composite action from this branch
-        with:
-            token:      ${{ secrets.GITHUB_TOKEN }}
-            repository: ${{ github.repository }}
-            branch:     ${{ github.head_ref }}
-            pr-number:  ${{ github.event.number }}
-            sarif-file: "./test/fixtures/odc.sarif"
-            title:      "PR smoke test of comment with security scanning results"
-            dry-run:    'false'
-            odc-sarif: true
+        shell: bash
+        run: |
+          npm install @security-alert/sarif-to-comment@1.10.10
+          ./entrypoint.sh "$SARIF_FILE" "$TOKEN" "$REPOSITORY" "$BRANCH" "$PR_NUMBER" "$TITLE" "$SHOW_RULE_DETAILS" "$DRY_RUN" "$ODC_SARIF" "$SIMPLE"
         env:
+          SARIF_FILE: "./test/fixtures/odc.sarif"
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.number }}
+          TITLE: "PR smoke test of comment with security scanning results"
+          SHOW_RULE_DETAILS: 'true'
+          DRY_RUN: 'false'
+          ODC_SARIF: 'true'
+          SIMPLE: 'false'
           CI: true
 
       - name: Dogfood test of posting SARIF findings with the main branch
