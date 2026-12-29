@@ -39,6 +39,8 @@ jobs:
           allowed-endpoints: >
             api.github.com:443
             auth.docker.io:443
+            deb.debian.org:443
+            deb.debian.org:80
             ghcr.io:443
             github.com:443
             release-assets.githubusercontent.com:443
@@ -89,7 +91,6 @@ jobs:
           hide-progress: false
           output: trivy-config.txt
           severity: CRITICAL,HIGH,MEDIUM,LOW,UNKNOWN
-          ignore-unfixed: true
           cache-dir: ${{ env.TRIVY_CACHE_DIR }} # Use our manual cache
 
       # 4. Scan The Built Image

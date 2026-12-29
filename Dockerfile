@@ -2,7 +2,7 @@
 
 # 1. Base Image: Use Node 24 on Debian 13 (Trixie)
 # This instantly fixes the "ancient npm" vulnerabilities.
-FROM node:24.13.1-trixie-slim
+FROM node:24.15.0-trixie-slim
 
 WORKDIR /app
 
