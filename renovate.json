@@ -13,8 +13,10 @@
 
   "pre-commit": { "enabled": true },
 
-  "dependencyDashboard": true,
-  "dependencyDashboardAutoclose": true,
+  "dependencyDashboard": {
+    "enabled": true,
+    "autoclose": true
+  },
 
   "labels": ["renovate"],
 
