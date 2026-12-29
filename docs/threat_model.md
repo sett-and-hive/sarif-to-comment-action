@@ -2364,9 +2364,20 @@ This section documents specific security findings that have been analyzed, triag
 
 ### General Dependency Policy
 
-* **OS Level:** The container is built on `node:24.13.1-trixie-slim` to ensure the underlying Debian packages are on the latest stable channel (Debian 13/Trixie), minimizing system-level CVEs. An explicit `apt-get upgrade -y` command is run during build to apply all available security patches for system packages.
+* **OS Level:** The container is built on `node:24.15.0-trixie-slim` to ensure the underlying Debian packages are on the latest stable channel (Debian 13/Trixie), minimizing system-level CVEs. An explicit `apt-get upgrade -y` command is run during build to apply all available security patches for system packages.
 * **Node Level:** Native dependencies are compiled/fetched using `--ignore-scripts` to prevent arbitrary code execution during the build phase.
 * **Supply Chain:** Sub-dependencies of the wrapped library are force-updated during the Docker build (`npm update --depth 99`) to ensure critical patches are applied even if the upstream `package.json` is stale.
+
+## Trivy Residual Vulnerabilities — 2026-12-29
+
+**Assessment date:** 2026-12-29 (local Trivy v0.77 image scan)
+
+The image build remediates the action's Octokit findings by installing current `@octokit/auth-action` and `@octokit/rest` packages. The remaining IDs recorded at the end of `.trivyignore` are accepted as temporary upstream-bundle risk, not evidence that the application intentionally uses vulnerable code paths:
+
+* **npm 12.2.3 bundle:** `tar` 7.5.22, `glob` 13.0.6, `minimatch` 10.2.5, and `postcss-selector-parser` 7.1.6. These packages are bundled inside npm itself; the Dockerfile already installs the latest npm available at build time, so they cannot be upgraded independently without replacing or repackaging npm.
+* **GitHub CLI 2.97.0 embedded Go modules:** the Go standard library and transitive modules (`golang.org/x/net`, `golang.org/x/text`, `golang.org/x/crypto`, `golang.org/x/mod`, `google.golang.org/grpc`, `github.com/klauspost/compress`, `github.com/go-openapi/swag/yamlutils`, and `go.opentelemetry.io/otel/trace`). These are compiled into the upstream `gh` binary and cannot be patched from this repository; the image pins and checksum-verifies the newest available CLI release used here.
+
+The threat model owner must rerun Trivy after each npm, Node, or GitHub CLI update and remove individual suppressions as soon as the upstream bundle includes a fixed version. The current suppressions are dated 2026-12-29 and are not a permanent waiver.
 
 ### Tradeoff: `apt-get upgrade -y` — Patch Currency vs. Reproducibility
 
