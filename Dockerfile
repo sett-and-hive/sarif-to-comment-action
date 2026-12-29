@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # 1. Base Image: Use Node 24 on Debian 13 (Trixie)
-# This instantly fixes the "ancient npm" vulnerabilities.
+# This provides a current Node/npm baseline; npm is upgraded again below.
 FROM node:24.15.0-trixie-slim
 
 WORKDIR /app
@@ -18,9 +18,9 @@ RUN apt-get update && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # 3. Install GitHub CLI (Direct Binary Download)
-# We update to 2.93.0 (May 2026) to fix CVE-2026-48501 (auth header leak in attestation
-# commands) and ensure the binary was compiled with a modern Go runtime (fixing stdlib CVEs).
-ARG GH_VERSION=2.93.0
+# We update to 2.97.0 to include the latest GitHub CLI security fixes
+# and ensure the binary was compiled with a modern Go runtime (fixing stdlib CVEs).
+ARG GH_VERSION=2.97.0
 # Download and verify GitHub CLI via published SHA256 checksums to reduce supply-chain risk.
 RUN set -e; \
     GH_BASE_URL="https://github.com/cli/cli/releases/download/v${GH_VERSION}"; \
@@ -46,14 +46,18 @@ RUN set -e; \
 RUN npm install -g npm@latest --ignore-scripts && \
     npm install -g @security-alert/sarif-to-comment@1.10.10 --omit=dev --ignore-scripts && \
     # <--- The Security Patch Layer --->
-    cd "$(npm root -g)/@security-alert/sarif-to-comment" && \
-    npm update --depth 99 --omit=dev --ignore-scripts && \
+    npm install --prefix "$(npm root -g)/@security-alert/sarif-to-comment" \
+        @octokit/auth-action@latest @octokit/rest@latest --omit=dev --ignore-scripts && \
+    npm update --prefix "$(npm root -g)/@security-alert/sarif-to-comment" --depth 99 --omit=dev --ignore-scripts && \
     # Clean up caches to keep image small
     npm cache clean --force && \
     rm -rf /root/.npm /root/.cache
 
 COPY ./entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./entrypoint.sh
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD bash -c 'command -v gh >/dev/null && command -v jq >/dev/null'
 
 USER node
 ENTRYPOINT ["bash", "/app/entrypoint.sh"]
