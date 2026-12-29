@@ -16,10 +16,10 @@ set -o pipefail
 set -eu
 
 fix_odc_sarif() {
-	ord_sarif="$SARIF_FILE"
-	mod_sarif=$(mktemp "/tmp/SARIF_FILE.XXXXXX.mod") || exit 5
-	jq '.runs[].tool.driver.rules[] |= . + {"defaultConfiguration": { "level": "error"}}' "$ord_sarif" >"$mod_sarif"
-	SARIF_FILE="$mod_sarif"
+  ord_sarif="$SARIF_FILE"
+  mod_sarif=$(mktemp "/tmp/SARIF_FILE.XXXXXX.mod") || exit 5
+  jq '.runs[].tool.driver.rules[] |= . + {"defaultConfiguration": { "level": "error"}}' "$ord_sarif" >"$mod_sarif"
+  SARIF_FILE="$mod_sarif"
 }
 
 SARIF_FILE=$1
@@ -38,25 +38,25 @@ REPO=$(echo "$REPOSITORY" | awk -F[/] '{print $2}')
 URL="https://github.com/$REPOSITORY/pull/$PR_NUMBER"
 
 test_if_file_exists() {
-	if ! test -f "$SARIF_FILE"; then
-		echo "ERROR: No SARIF file found at $SARIF_FILE"
-		exit 2
-	fi
+  if ! test -f "$SARIF_FILE"; then
+    echo "ERROR: No SARIF file found at $SARIF_FILE"
+    exit 2
+  fi
 }
 
 test_if_json_is_valid() {
-	if ! jq -e . "$SARIF_FILE" >/dev/null; then
-		echo "ERROR: Bad JSON in $SARIF_FILE"
-		exit 3
-	fi
+  if ! jq -e . "$SARIF_FILE" >/dev/null; then
+    echo "ERROR: Bad JSON in $SARIF_FILE"
+    exit 3
+  fi
 }
 
 test_if_sarif_has_runs() {
-	str=$(jq -e '.runs[].tool.driver.rules[]' "$SARIF_FILE")
-	if [ ${#str} = 0 ]; then
-		echo "ERROR: Bad SARIF format in $SARIF_FILE"
-		exit 4
-	fi
+  str=$(jq -e '.runs[].tool.driver.rules[]' "$SARIF_FILE")
+  if [ ${#str} = 0 ]; then
+    echo "ERROR: Bad SARIF format in $SARIF_FILE"
+    exit 4
+  fi
 }
 
 # Isolate npm completely from /github/home (GitHub overrides HOME to /github/home)
@@ -73,25 +73,46 @@ test_if_json_is_valid "$SARIF_FILE"
 test_if_sarif_has_runs "$SARIF_FILE"
 
 if [ "$ODC_SARIF" == "true" ]; then
-	fix_odc_sarif
+  fix_odc_sarif
 fi
 
 generate_report() {
-	npx @security-alert/sarif-to-comment \
-		--dryRun "$DRY_RUN" \
-		--token "$TOKEN" \
-		--commentUrl "$URL" \
-		--sarifContentOwner "$OWNER" \
-		--sarifContentRepo "$REPO" \
-		--sarifContentBranch "$BRANCH" \
-		--title "$TITLE" \
-		--ruleDetails "$SHOW_RULE_DETAILS" \
-		--simple "$SIMPLE" \
-		"$SARIF_FILE"
+  local sarif_file="$1"
+  local token="$2"
+  local comment_url="$3"
+  local owner="$4"
+  local repo="$5"
+  local branch="$6"
+  local title="$7"
+  local show_rule_details="$8"
+  local dry_run="$9"
+  local simple="${10}"
+
+  npx @security-alert/sarif-to-comment \
+    --dryRun "$dry_run" \
+    --token "$token" \
+    --commentUrl "$comment_url" \
+    --sarifContentOwner "$owner" \
+    --sarifContentRepo "$repo" \
+    --sarifContentBranch "$branch" \
+    --title "$title" \
+    --ruleDetails "$show_rule_details" \
+    --simple "$simple" \
+    "$sarif_file"
 }
 
 echo "Capturing report..."
-REPORT_CONTENT=$(generate_report)
+REPORT_CONTENT=$(generate_report \
+  "$SARIF_FILE" \
+  "$TOKEN" \
+  "$URL" \
+  "$OWNER" \
+  "$REPO" \
+  "$BRANCH" \
+  "$TITLE" \
+  "$SHOW_RULE_DETAILS" \
+  "$DRY_RUN" \
+  "$SIMPLE")
 RC=$?
 printf '%s\n' "$REPORT_CONTENT"
 #echo "output={$RC}" >>"$GITHUB_OUTPUT"
