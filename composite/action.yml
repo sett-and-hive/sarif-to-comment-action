@@ -45,7 +45,11 @@ runs:
   using: 'composite'
   steps:
     - name: Download action
-      run: npm install @security-alert/sarif-to-comment@1.10.10
+      run: |
+        npm install --ignore-scripts --omit=dev @security-alert/sarif-to-comment@1.10.10
+        OCTOKIT_REST_VERSION="$(npm view @octokit/rest version)"
+        npm pkg set "overrides.@security-alert/sarif-to-comment.@octokit/rest=$OCTOKIT_REST_VERSION"
+        npm install --ignore-scripts --omit=dev
       shell: bash
     - name: Run sarif-to-comment
       run: '${{ github.action_path }}/../entrypoint.sh "$SARIF_FILE" "$TOKEN" "$REPOSITORY" "$BRANCH" "$PR_NUMBER" "$TITLE" "$SHOW_RULE_DETAILS" "$DRY_RUN" "$ODC_SARIF" "$SIMPLE"'

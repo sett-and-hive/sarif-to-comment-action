@@ -86,7 +86,16 @@ echo "Convert SARIF file $1"
 # --dryRun
 # --ruleDetails
 # sarif-file-path
-npx @security-alert/sarif-to-comment --dryRun "$DRY_RUN" --token "$TOKEN" --commentUrl "$URL" --sarifContentOwner "$OWNER" --sarifContentRepo "$REPO" --sarifContentBranch "$BRANCH" --title "$TITLE" --ruleDetails "$SHOW_RULE_DETAILS" --simple "$SIMPLE" "$SARIF_FILE"
+if [ -x /usr/local/bin/sarif-to-comment ]; then
+  SARIF_TO_COMMENT=/usr/local/bin/sarif-to-comment
+elif [ -x ./node_modules/.bin/sarif-to-comment ]; then
+  SARIF_TO_COMMENT=./node_modules/.bin/sarif-to-comment
+else
+  echo "ERROR: sarif-to-comment executable was not installed"
+  exit 6
+fi
+
+"$SARIF_TO_COMMENT" --dryRun "$DRY_RUN" --token "$TOKEN" --commentUrl "$URL" --sarifContentOwner "$OWNER" --sarifContentRepo "$REPO" --sarifContentBranch "$BRANCH" --title "$TITLE" --ruleDetails "$SHOW_RULE_DETAILS" --simple "$SIMPLE" "$SARIF_FILE"
 RC=$?
 #echo "output={$RC}" >>"$GITHUB_OUTPUT"
 echo "RC = $RC"
