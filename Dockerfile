@@ -2,7 +2,7 @@
 
 # 1. Base Image: Use Node 24 on Debian 13 (Trixie)
 # This provides a current Node/npm baseline; npm is upgraded again below.
-FROM node:24.23.0-trixie-slim
+FROM node:26.14.0-trixie-slim
 
 WORKDIR /app
 
