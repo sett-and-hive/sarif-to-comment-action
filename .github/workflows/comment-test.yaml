@@ -32,6 +32,7 @@ jobs:
             docker.io:443
             ghcr.io:443
             github.com:443
+            codeload.github.com:443
             index.docker.io:443
             mirror.gcr.io:443
             pkg-containers.githubusercontent.com:443
@@ -89,6 +90,7 @@ jobs:
             docker.io:443
             ghcr.io:443
             github.com:443
+            codeload.github.com:443
             index.docker.io:443
             mirror.gcr.io:443
             pkg-containers.githubusercontent.com:443
