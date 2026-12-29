@@ -48,7 +48,7 @@ jobs:
 
       - name: Integration test of posting SARIF findings in the pull request from this branch
         if: github.event_name == 'pull_request'
-        uses: ./ # use action from this branch # sett-and-hive/sarif-to-comment-action@main # This is a test, we want to dogfood main
+        uses: ./composite # use the composite action from this branch
         with:
             token:      ${{ secrets.GITHUB_TOKEN }}
             repository: ${{ github.repository }}
