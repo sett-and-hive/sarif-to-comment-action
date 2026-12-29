@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Integration test of posting SARIF findings in the pull request from this branch
+      - name: Integration test of posting SARIF findings via composite action
         if: github.event_name == 'pull_request'
         uses: ./composite # use the composite action from this branch
         with:
