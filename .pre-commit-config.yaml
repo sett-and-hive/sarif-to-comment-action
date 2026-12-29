@@ -16,7 +16,7 @@ repos:
   # Lint Dockerfiles
   # This hook uses hadolint in a Docker to minimize dev environment at the cost of speed
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.18.0
+    rev: v2.19.0
     hooks:
       - id: hadolint
         language: docker_image
@@ -31,7 +31,7 @@ repos:
   # Linter for markdown files
   # This hook uses fast rumdl, based on DavidAnson Node.js markdownlint, for speed
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: v0.4.4
+    rev: v0.4.5
     hooks:
       - id: rumdl
         # MD013: Line length rule disabled to allow long URLs and code blocks.

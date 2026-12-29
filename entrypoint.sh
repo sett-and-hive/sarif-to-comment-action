@@ -29,7 +29,6 @@ BRANCH=$4
 PR_NUMBER=$5
 TITLE=$6
 SHOW_RULE_DETAILS=$7
-DRY_RUN=$8
 ODC_SARIF=$9
 SIMPLE=${10}
 
@@ -76,16 +75,6 @@ if [ "$ODC_SARIF" == "true" ]; then
   fix_odc_sarif
 fi
 
-echo "Convert SARIF file $1"
-# sarif-to-issue API
-# --token
-# --title
-# --sarifContentOwner
-# --sarifContentRepo
-# --sarifContentBranch
-# --dryRun
-# --ruleDetails
-# sarif-file-path
 if [ -x /usr/local/bin/sarif-to-comment ]; then
   SARIF_TO_COMMENT=/usr/local/bin/sarif-to-comment
 elif [ -x ./node_modules/.bin/sarif-to-comment ]; then
@@ -95,8 +84,47 @@ else
   exit 6
 fi
 
-"$SARIF_TO_COMMENT" --dryRun "$DRY_RUN" --token "$TOKEN" --commentUrl "$URL" --sarifContentOwner "$OWNER" --sarifContentRepo "$REPO" --sarifContentBranch "$BRANCH" --title "$TITLE" --ruleDetails "$SHOW_RULE_DETAILS" --simple "$SIMPLE" "$SARIF_FILE"
-RC=$?
+generate_report() {
+  local sarif_file="$1"
+  local token="$2"
+  local comment_url="$3"
+  local owner="$4"
+  local repo="$5"
+  local branch="$6"
+  local title="$7"
+  local show_rule_details="$8"
+  local dry_run=true
+  local simple="$9"
+
+  "$SARIF_TO_COMMENT" \
+    --dryRun "$dry_run" \
+    --token "$token" \
+    --commentUrl "$comment_url" \
+    --sarifContentOwner "$owner" \
+    --sarifContentRepo "$repo" \
+    --sarifContentBranch "$branch" \
+    --title "$title" \
+    --ruleDetails "$show_rule_details" \
+    --simple "$simple" \
+    "$sarif_file"
+}
+
+echo "Capturing report..."
+if REPORT_CONTENT=$(generate_report \
+  "$SARIF_FILE" \
+  "$TOKEN" \
+  "$URL" \
+  "$OWNER" \
+  "$REPO" \
+  "$BRANCH" \
+  "$TITLE" \
+  "$SHOW_RULE_DETAILS" \
+  "$SIMPLE"); then
+  RC=0
+else
+  RC=$?
+fi
+printf '%s\n' "$REPORT_CONTENT"
 #echo "output={$RC}" >>"$GITHUB_OUTPUT"
 echo "RC = $RC"
 exit "$RC"
