@@ -12,10 +12,30 @@ call_generate_marker() {
 }
 
 @test "sourcing entrypoint.sh has no side effects" {
-  run bash -c 'source "$1"' _ "$PROJECT_ROOT/entrypoint.sh"
+  local stdout_file="$TEST_TMPDIR/source-output"
+  run bash -c '
+    set +eu +o pipefail
+    before_opts=$(set +o)
+    source "$1" >"$2" 2>&1
+    after_opts=$(set +o)
+    output=$(<"$2")
+    [ -z "$output" ] || { echo "unexpected output: $output" >&2; exit 1; }
+    [ "$before_opts" = "$after_opts" ] || { echo "shell options changed" >&2; diff -u <(printf "%s\n" "$before_opts") <(printf "%s\n" "$after_opts") >&2; exit 1; }
+  ' _ "$PROJECT_ROOT/entrypoint.sh" "$stdout_file"
 
   [ "$status" -eq 0 ]
   [ "$output" = "" ]
+}
+
+@test "sourcing entrypoint.sh does not overwrite caller main function" {
+  run bash -c '
+    main() { echo "caller-main"; }
+    source "$1"
+    main
+  ' _ "$PROJECT_ROOT/entrypoint.sh"
+
+  [ "$status" -eq 0 ]
+  [ "$output" = "caller-main" ]
 }
 
 @test "generate_marker formats backend ID as a sticky HTML comment" {
@@ -47,4 +67,12 @@ call_generate_marker() {
   run call_generate_marker "Backend Scan"
   [ "$status" -eq 0 ]
   [ "$output" = "<!-- sarif-report-sticky-Backend Scan -->" ]
+}
+
+@test "generate_marker rejects IDs containing HTML comment terminator" {
+  run call_generate_marker "backend-->injected"
+
+  [ "$status" -ne 0 ]
+  [[ $output == *"-->"* ]]
+  [[ $output != *"<!-- sarif-report-sticky-"* ]]
 }
