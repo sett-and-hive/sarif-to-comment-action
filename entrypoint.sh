@@ -15,26 +15,17 @@
 set -o pipefail
 set -eu
 
+generate_marker() {
+  local id="$1"
+  printf '<!-- sarif-report-sticky-%s -->\n' "$id"
+}
+
 fix_odc_sarif() {
   ord_sarif="$SARIF_FILE"
   mod_sarif=$(mktemp "/tmp/SARIF_FILE.XXXXXX.mod") || exit 5
   jq '.runs[].tool.driver.rules[] |= . + {"defaultConfiguration": { "level": "error"}}' "$ord_sarif" >"$mod_sarif"
   SARIF_FILE="$mod_sarif"
 }
-
-SARIF_FILE=$1
-TOKEN=$2
-REPOSITORY=$3
-BRANCH=$4
-PR_NUMBER=$5
-TITLE=$6
-SHOW_RULE_DETAILS=$7
-ODC_SARIF=$9
-SIMPLE=${10}
-
-OWNER=$(echo "$REPOSITORY" | awk -F[/] '{print $1}')
-REPO=$(echo "$REPOSITORY" | awk -F[/] '{print $2}')
-URL="https://github.com/$REPOSITORY/pull/$PR_NUMBER"
 
 test_if_file_exists() {
   if ! test -f "$SARIF_FILE"; then
@@ -57,32 +48,6 @@ test_if_sarif_has_runs() {
     exit 4
   fi
 }
-
-# Isolate npm completely from /github/home (GitHub overrides HOME to /github/home)
-# Use a throwaway home and cache inside the container filesystem.
-export HOME=/tmp/npm-home
-export npm_config_cache="$HOME/.npm"
-
-mkdir -p "$npm_config_cache"
-chmod 700 "$HOME" "$npm_config_cache" || true
-
-# Test for bad JSON here
-test_if_file_exists "$SARIF_FILE"
-test_if_json_is_valid "$SARIF_FILE"
-test_if_sarif_has_runs "$SARIF_FILE"
-
-if [ "$ODC_SARIF" == "true" ]; then
-  fix_odc_sarif
-fi
-
-if [ -x /usr/local/bin/sarif-to-comment ]; then
-  SARIF_TO_COMMENT=/usr/local/bin/sarif-to-comment
-elif [ -x ./node_modules/.bin/sarif-to-comment ]; then
-  SARIF_TO_COMMENT=./node_modules/.bin/sarif-to-comment
-else
-  echo "ERROR: sarif-to-comment executable was not installed"
-  exit 6
-fi
 
 generate_report() {
   local sarif_file="$1"
@@ -109,22 +74,68 @@ generate_report() {
     "$sarif_file"
 }
 
-echo "Capturing report..."
-if REPORT_CONTENT=$(generate_report \
-  "$SARIF_FILE" \
-  "$TOKEN" \
-  "$URL" \
-  "$OWNER" \
-  "$REPO" \
-  "$BRANCH" \
-  "$TITLE" \
-  "$SHOW_RULE_DETAILS" \
-  "$SIMPLE"); then
-  RC=0
-else
-  RC=$?
+main() {
+  SARIF_FILE=$1
+  TOKEN=$2
+  REPOSITORY=$3
+  BRANCH=$4
+  PR_NUMBER=$5
+  TITLE=$6
+  SHOW_RULE_DETAILS=$7
+  ODC_SARIF=$9
+  SIMPLE=${10}
+
+  OWNER=$(echo "$REPOSITORY" | awk -F[/] '{print $1}')
+  REPO=$(echo "$REPOSITORY" | awk -F[/] '{print $2}')
+  URL="https://github.com/$REPOSITORY/pull/$PR_NUMBER"
+
+  # Isolate npm completely from /github/home (GitHub overrides HOME to /github/home)
+  # Use a throwaway home and cache inside the container filesystem.
+  export HOME=/tmp/npm-home
+  export npm_config_cache="$HOME/.npm"
+
+  mkdir -p "$npm_config_cache"
+  chmod 700 "$HOME" "$npm_config_cache" || true
+
+  # Test for bad JSON here
+  test_if_file_exists "$SARIF_FILE"
+  test_if_json_is_valid "$SARIF_FILE"
+  test_if_sarif_has_runs "$SARIF_FILE"
+
+  if [ "$ODC_SARIF" == "true" ]; then
+    fix_odc_sarif
+  fi
+
+  if [ -x /usr/local/bin/sarif-to-comment ]; then
+    SARIF_TO_COMMENT=/usr/local/bin/sarif-to-comment
+  elif [ -x ./node_modules/.bin/sarif-to-comment ]; then
+    SARIF_TO_COMMENT=./node_modules/.bin/sarif-to-comment
+  else
+    echo "ERROR: sarif-to-comment executable was not installed"
+    exit 6
+  fi
+
+  echo "Capturing report..."
+  if REPORT_CONTENT=$(generate_report \
+    "$SARIF_FILE" \
+    "$TOKEN" \
+    "$URL" \
+    "$OWNER" \
+    "$REPO" \
+    "$BRANCH" \
+    "$TITLE" \
+    "$SHOW_RULE_DETAILS" \
+    "$SIMPLE"); then
+    RC=0
+  else
+    RC=$?
+  fi
+  printf '%s\n' "$REPORT_CONTENT"
+  #echo "output={$RC}" >>"$GITHUB_OUTPUT"
+  echo "RC = $RC"
+  exit "$RC"
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  main "$@"
 fi
-printf '%s\n' "$REPORT_CONTENT"
-#echo "output={$RC}" >>"$GITHUB_OUTPUT"
-echo "RC = $RC"
-exit "$RC"
