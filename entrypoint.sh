@@ -21,6 +21,22 @@ generate_marker() {
   printf '<!-- sarif-report-sticky-%s -->\n' "$id"
 }
 
+find_comment_id() {
+  local owner="$1"
+  local repo="$2"
+  local pr_number="$3"
+  local marker="$4"
+  local comments_json
+  local comment_ids
+
+  comments_json=$(gh api --paginate "repos/${owner}/${repo}/issues/${pr_number}/comments") || return $?
+  comment_ids=$(printf '%s\n' "$comments_json" | jq -r --arg marker "$marker" '.[] | select((.body // "") | contains($marker)) | .id') || return $?
+
+  if [ -n "$comment_ids" ]; then
+    printf '%s\n' "${comment_ids%%$'\n'*}"
+  fi
+}
+
 fix_odc_sarif() {
   ord_sarif="$SARIF_FILE"
   mod_sarif=$(mktemp "/tmp/SARIF_FILE.XXXXXX.mod") || exit 5
