@@ -2362,6 +2362,28 @@ This section documents specific security findings that have been analyzed, triag
 * **References:**
   * [NVD CVE-2026-42499](https://nvd.nist.gov/vuln/detail/CVE-2026-42499)
 
+### CVE-2026-53612: util-linux / bsdutils TOCTOU Race Condition
+
+* **Component:** `bsdutils` (binary package from source `util-linux` — Debian system package)
+* **Scanner:** Trivy
+* **Severity:** HIGH (CVSS 7.0)
+* **Status:** **Resolved — Fixed Version Installed (Not Suppressed)**
+* **Analysis:**
+  * **The Vulnerability:** CVE-2026-53612 is a Time-of-Check Time-of-Use (TOCTOU) race condition (CWE-367) in the `util-linux` SUID `mount` post-mount hook (`hook_owner.c` / `libmount`) affecting versions 2.39 through 2.41.4 and 2.42 through 2.42.1. A local, low-privileged user authorized via an `/etc/fstab` entry containing `user`/`users` and `X-mount.mode`, `X-mount.owner`, or `X-mount.group` could race path-based `chmod()`/`lchown()` calls (for example, via `renameat2` with `RENAME_EXCHANGE` on a writable ancestor directory) to alter permissions or ownership on an arbitrary path, potentially leading to local privilege escalation.
+  * **The Fix:** Fixed upstream in `util-linux` `2.41.5` (and `2.42.2`) and in Debian 13 (Trixie) in version `2.41.5-0+deb13u1` (DSA-6442-1).
+  * **Current Status:** Verified in base image `node:26.14.0-trixie-slim` (Debian 13.8): `bsdutils` is installed at `1:2.41.5-0+deb13u1` and `util-linux`, `mount`, and `libmount1` are installed at `2.41.5-0+deb13u1`. The `Dockerfile` also runs `apt-get update && apt-get upgrade -y` during build. The latest Trivy image scan on `main` (run `52669555213`, commit `c51075d`) reports `0` vulnerabilities for `docker-sarif-to-comment:latest (debian 13.8)`, and `CVE-2026-53612` does not appear in the scan report.
+  * **Why Issue #718 Was Opened:** Issue #718 was automatically generated on 2026-09-13 (with `Installed Version: fixed` and `Description: 2.41.5-0+deb13u1` due to report-field parsing); the patched Debian package is already present in the current image, so no `.trivyignore` entry is required.
+* **Risk Assessment:**
+  * **Likelihood:** None in the current image. The patched package (`2.41.5-0+deb13u1`) is installed. In addition, `/etc/fstab` in the base image is unconfigured (`# UNCONFIGURED FSTAB FOR BASE SYSTEM`), with no user-mountable `X-mount.*` entries, and the container runs as non-root `USER node` in an ephemeral GitHub Actions runner.
+  * **Impact:** None in the current image (the underlying vulnerability allowed local privilege escalation when exploitable `/etc/fstab` entries were present).
+  * **Overall Risk:** None — remediated by the updated Debian 13 package.
+* **Mitigation:** Maintain the `node:26.14.0-trixie-slim` (Debian 13) base image and the `apt-get update && apt-get upgrade -y` build step in `Dockerfile`. No suppression entry was added to `.trivyignore`.
+* **Resolution Date:** 2026-12-29
+* **References:**
+  * [NVD CVE-2026-53612](https://nvd.nist.gov/vuln/detail/CVE-2026-53612)
+  * [Debian Security Tracker](https://security-tracker.debian.org/tracker/CVE-2026-53612)
+  * [GitHub Issue #718](https://github.com/sett-and-hive/sarif-to-comment-action/issues/718)
+
 ### General Dependency Policy
 
 * **OS Level:** The container is built on `node:24.15.0-trixie-slim` to ensure the underlying Debian packages are on the latest stable channel (Debian 13/Trixie), minimizing system-level CVEs. An explicit `apt-get upgrade -y` command is run during build to apply all available security patches for system packages.
