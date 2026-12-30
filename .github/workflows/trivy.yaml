@@ -55,7 +55,7 @@ jobs:
             registry.npmjs.org:443
 
       - name: Checkout source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # 1. Manual Cache Control: Solves "stale version" errors
       # We cache the .trivy directory. If the Trivy version changes or DB corrupts,
@@ -224,7 +224,7 @@ jobs:
             pypi.org:443
 
       - name: Checkout source
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download Trivy reports
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
