@@ -2384,6 +2384,32 @@ This section documents specific security findings that have been analyzed, triag
   * [Debian Security Tracker](https://security-tracker.debian.org/tracker/CVE-2026-53612)
   * [GitHub Issue #718](https://github.com/sett-and-hive/sarif-to-comment-action/issues/718)
 
+### CVE-2026-12151: undici WebSocket Fragment Count DoS Vulnerability
+
+* **Component:** `undici` (`usr/local/lib/node_modules/npm/node_modules/undici/package.json` and Node.js built-in `undici`)
+* **Scanner:** Trivy
+* **Severity:** HIGH
+* **Status:** **Resolved — Fixed Version Installed (Not Suppressed)**
+* **Analysis:**
+  * **The Vulnerability:** CVE-2026-12151 (`GHSA-vxpw-j846-p89q`) is a Denial of Service (DoS) vulnerability in the `undici` WebSocket client (`new WebSocket(...)` and `WebSocketStream`). While `undici` enforced `maxPayloadSize` on the cumulative byte count of fragments in a message, it did not limit the total number of fragments, allowing a malicious WebSocket server to send a large number of small or empty continuation frames and trigger unbounded memory growth.
+  * **The Fix:** Fixed in `undici` `6.27.0` (6.x), `7.28.0` (7.x), and `8.5.0` (8.x). (GitHub Advisory Database lists `< 6.27.0`, `>= 7.0.0, < 7.28.0`, and `>= 8.0.0, < 8.5.0` as vulnerable.)
+  * **Current Status:** Verified in base image `node:26.14.0-trixie-slim`:
+    * `npm` (`11.21.3`) bundles `undici` **`6.29.1`** (`>= 6.27.0`).
+    * Node.js `v26.14.0` built-in `process.versions.undici` is **`8.12.4`** (`>= 8.5.0`).
+    * The `Dockerfile` also upgrades `npm` via `npm install -g npm@latest --ignore-scripts` and updates `@security-alert/sarif-to-comment` transitive dependencies during build.
+    * The latest completed Trivy image scan on `main` (run `52669555213`, commit `c51075d`) reports `0` vulnerabilities for `usr/local/lib/node_modules/npm/node_modules/undici/package.json`, and `CVE-2026-12151` does not appear in the scan report.
+  * **Why Issue #712 Was Opened:** Issue #712 was automatically generated on 2026-06-22 (with `Installed Version: fixed`, `Fixed Version: 6.26.0`, and `Description: 6.27.0, 7.28.0, 8.5.0` from the Trivy report parser); both `npm`'s bundled `undici` and Node.js's built-in `undici` are now above their patched versions, so no `.trivyignore` entry is required.
+* **Risk Assessment:**
+  * **Likelihood:** None in the current image. Both `undici` copies are patched, and this action does not connect to untrusted WebSocket servers (it posts SARIF reports to GitHub's REST API).
+  * **Impact:** None in the current image (the underlying vulnerability caused client memory exhaustion / DoS via malicious WebSocket servers).
+  * **Overall Risk:** None — remediated by the updated `node:26.14.0-trixie-slim` base image and `npm@latest` install step.
+* **Mitigation:** Maintain the `node:26.14.0-trixie-slim` base image and the `npm install -g npm@latest --ignore-scripts` build step in `Dockerfile`. No suppression entry was added to `.trivyignore`.
+* **Resolution Date:** 2026-12-29
+* **References:**
+  * [NVD CVE-2026-12151](https://nvd.nist.gov/vuln/detail/CVE-2026-12151)
+  * [GHSA-vxpw-j846-p89q](https://github.com/advisories/GHSA-vxpw-j846-p89q)
+  * [GitHub Issue #712](https://github.com/sett-and-hive/sarif-to-comment-action/issues/712)
+
 ### General Dependency Policy
 
 * **OS Level:** The container is built on `node:24.15.0-trixie-slim` to ensure the underlying Debian packages are on the latest stable channel (Debian 13/Trixie), minimizing system-level CVEs. An explicit `apt-get upgrade -y` command is run during build to apply all available security patches for system packages.
