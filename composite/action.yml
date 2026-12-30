@@ -46,7 +46,7 @@ runs:
   steps:
     - name: Download action
       run: |
-        npm install --ignore-scripts --omit=dev @security-alert/sarif-to-comment@1.10.10
+        npm install --ignore-scripts --omit=dev @security-alert/sarif-to-comment@1.11.1
         OCTOKIT_REST_VERSION="$(npm view @octokit/rest version)"
         npm pkg set "overrides.@security-alert/sarif-to-comment.@octokit/rest=$OCTOKIT_REST_VERSION"
         npm install --ignore-scripts --omit=dev
