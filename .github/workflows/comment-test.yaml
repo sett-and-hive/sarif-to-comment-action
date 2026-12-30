@@ -51,7 +51,7 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          npm install @security-alert/sarif-to-comment@1.10.10
+          npm install @security-alert/sarif-to-comment@1.11.1
           ./entrypoint.sh "$SARIF_FILE" "$TOKEN" "$REPOSITORY" "$BRANCH" "$PR_NUMBER" "$TITLE" "$SHOW_RULE_DETAILS" "$DRY_RUN" "$ODC_SARIF" "$SIMPLE"
         env:
           SARIF_FILE: "./test/fixtures/odc.sarif"

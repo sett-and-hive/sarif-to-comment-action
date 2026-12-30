@@ -44,7 +44,7 @@ RUN set -e; \
 # trying to compile native addons (which causes exit code 127 on slim images).
 # FIX: Used $(npm root -g) to dynamically find the install path.
 RUN npm install -g npm@latest --ignore-scripts && \
-    npm install -g @security-alert/sarif-to-comment@1.10.10 --omit=dev --ignore-scripts && \
+    npm install -g @security-alert/sarif-to-comment@1.11.1 --omit=dev --ignore-scripts && \
     # <--- The Security Patch Layer --->
     npm install --prefix "$(npm root -g)/@security-alert/sarif-to-comment" \
         @octokit/auth-action@latest @octokit/rest@latest --omit=dev --ignore-scripts && \

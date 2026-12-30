@@ -15,3 +15,4 @@ test/.trivy.sh.swp
 __pycache__/
 *.py[cod]
 *$py.class
+.aider*
