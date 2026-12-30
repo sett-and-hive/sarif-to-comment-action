@@ -2409,6 +2409,53 @@ This section documents specific security findings that have been analyzed, triag
   * [NVD CVE-2026-12151](https://nvd.nist.gov/vuln/detail/CVE-2026-12151)
   * [GHSA-vxpw-j846-p89q](https://github.com/advisories/GHSA-vxpw-j846-p89q)
   * [GitHub Issue #712](https://github.com/sett-and-hive/sarif-to-comment-action/issues/712)
+  * [GitHub Issue #749](https://github.com/sett-and-hive/sarif-to-comment-action/issues/749) (duplicate)
+
+### GitHub CLI 2.108.0 Upgrade — Issues #750–#768 (Go stdlib and Module CVEs)
+
+* **Component:** `usr/local/bin/gh` (GitHub CLI binary — upgraded from `2.97.0` to `2.108.0`)
+* **Scanner:** Trivy
+* **Status:** **Resolved — Fixed Versions Installed (Superseded Entries Removed from `.trivyignore`)**
+* **Resolution Date:** 2026-12-29
+* **Summary:** Issues `#750`–`#768` (opened 2026-09-13) tracked Go standard library and transitive Go module vulnerabilities embedded in earlier GitHub CLI binaries. Upgrading `GH_VERSION` in `Dockerfile` from `2.97.0` to `2.108.0` (verified with SHA256 checksums from `gh_2.108.0_checksums.txt`) updates the embedded Go runtime and modules to patched versions. An unfiltered local Trivy v0.77 scan (`--severity CRITICAL,HIGH,MEDIUM,LOW,UNKNOWN --ignore-unfixed`, no `.trivyignore`) confirmed **0** vulnerabilities in `usr/local/bin/gh`, and all 43 Go/gh CLI suppressions in the 2026-12-29 block of `.trivyignore` were removed.
+* **Installed Versions in `gh v2.108.0`:**
+  * `stdlib`: `v1.27.5` (up from `go 1.26.0` in `v2.97.0`)
+  * `github.com/sigstore/rekor`: `v1.6.6` (up from `v1.5.3`)
+  * `golang.org/x/crypto`: `v0.61.0` (up from `v0.54.0`)
+  * `golang.org/x/mod`: `v0.44.0` (up from `v0.37.0`)
+  * `golang.org/x/net`: `v0.64.0` (up from `v0.56.0`)
+  * `golang.org/x/text`: `v0.45.0` (up from `v0.40.0`)
+  * `google.golang.org/grpc`: `v1.86.0` (up from `v1.82.1`)
+  * `github.com/klauspost/compress`: `v1.20.5` (up from `v1.19.1`)
+  * `github.com/go-openapi/swag/yamlutils`: `v0.29.2` (up from `v0.26.1`)
+  * `go.opentelemetry.io/otel` / `otel/trace`: `v1.48.0` (up from `v1.44.0`)
+
+| Issue | Vulnerability ID | Package | Installed in `gh v2.108.0` | Fixed Version | Severity | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| #749 | CVE-2026-12151 | `undici` | `6.29.1` (npm), `8.12.4` (Node 26) | `6.27.0` / `7.28.0` / `8.5.0` | HIGH | Duplicate of #712 (resolved via PR #797) |
+| #750 | CVE-2026-48702 | `github.com/sigstore/rekor` | `v1.6.6` | `1.5.2` | HIGH | Fixed by `gh v2.108.0` |
+| #751 | CVE-2026-56854 | `golang.org/x/crypto` | `v0.61.0` | `0.55.0` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #752 | CVE-2026-56864 | `golang.org/x/mod` | `v0.44.0` | `0.40.0` | UNKNOWN | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #753 | CVE-2026-56865 | `golang.org/x/mod` (`sumdb/tlog`) | `v0.44.0` | `0.40.0` | UNKNOWN | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #754 | CVE-2026-46600 | `golang.org/x/net` | `v0.64.0` | `0.56.0` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #755 | CVE-2026-56852 | `golang.org/x/text` | `v0.45.0` | `0.39.0` | HIGH | Fixed by `gh v2.108.0` |
+| #756 | CVE-2026-84304 | `google.golang.org/grpc` | `v1.86.0` | `1.83.1` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #757 | CVE-2026-84445 | `google.golang.org/grpc` | `v1.86.0` | `1.82.2` / `1.83.2` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #758 | GHSA-hrxh-6v49-42gf | `google.golang.org/grpc` | `v1.86.0` | `1.82.1` | HIGH | Fixed by `gh v2.108.0` |
+| #759 | CVE-2026-27145 | Go `stdlib` (`crypto/x509`) | `v1.27.5` | `1.25.11` / `1.26.4` | MEDIUM | Fixed by `gh v2.108.0` |
+| #760 | CVE-2026-33818 | Go `stdlib` (`encoding/asn1`) | `v1.27.5` | `1.25.13` / `1.26.6` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #761 | CVE-2026-39821 | Go `stdlib` / `golang.org/x/net` (`idna`) | `v1.27.5` / `v0.64.0` | `1.25.13` / `1.26.6` / `x/net v0.57.0` | CRITICAL | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #762 | CVE-2026-39822 | Go `stdlib` (`os.Root`) | `v1.27.5` | `1.25.12` / `1.26.5` | HIGH | Fixed by `gh v2.108.0` |
+| #763 | CVE-2026-42504 | Go `stdlib` (`mime`) | `v1.27.5` | `1.25.11` / `1.26.4` | HIGH | Fixed by `gh v2.108.0` |
+| #764 | CVE-2026-56853 | Go `stdlib` (`net/http`) | `v1.27.5` | `1.25.13` / `1.26.6` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #765 | CVE-2026-56858 | Go `stdlib` (`html/template`) | `v1.27.5` | `1.25.13` / `1.26.6` | MEDIUM | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #766 | CVE-2026-56859 | Go `stdlib` (`encoding/xml`) | `v1.27.5` | `1.25.13` / `1.26.6` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #767 | CVE-2026-56860 | Go `stdlib` (path resolution) | `v1.27.5` | `1.25.13` / `1.26.6` | MEDIUM | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+| #768 | CVE-2026-56862 | Go `stdlib` (`crypto/tls`) | `v1.27.5` | `1.25.13` / `1.26.6` | HIGH | Fixed by `gh v2.108.0`; removed from `.trivyignore` |
+
+* **Risk Assessment:** None in the updated image for issues `#749`–`#768`; all affected components are at or above their patched versions, and the unfiltered Trivy scan reports `0` vulnerabilities in `usr/local/bin/gh`.
+* **References:**
+  * [GitHub CLI v2.108.0 Release](https://github.com/cli/cli/releases/tag/v2.108.0)
 
 ### General Dependency Policy
 
@@ -2423,7 +2470,7 @@ This section documents specific security findings that have been analyzed, triag
 The image build remediates the action's Octokit findings by installing current `@octokit/auth-action` and `@octokit/rest` packages. The remaining IDs recorded at the end of `.trivyignore` are accepted as temporary upstream-bundle risk, not evidence that the application intentionally uses vulnerable code paths:
 
 * **npm 12.2.3 bundle:** `tar` 7.5.22, `glob` 13.0.6, `minimatch` 10.2.5, and `postcss-selector-parser` 7.1.6. These packages are bundled inside npm itself; the Dockerfile already installs the latest npm available at build time, so they cannot be upgraded independently without replacing or repackaging npm.
-* **GitHub CLI 2.97.0 embedded Go modules:** the Go standard library and transitive modules (`golang.org/x/net`, `golang.org/x/text`, `golang.org/x/crypto`, `golang.org/x/mod`, `google.golang.org/grpc`, `github.com/klauspost/compress`, `github.com/go-openapi/swag/yamlutils`, and `go.opentelemetry.io/otel/trace`). These are compiled into the upstream `gh` binary and cannot be patched from this repository; the image pins and checksum-verifies the newest available CLI release used here.
+* **GitHub CLI 2.108.0 embedded Go modules:** **Resolved.** Upgraded from `2.97.0` to `2.108.0` (compiled with Go `1.27.5` and updated `golang.org/x/net`, `golang.org/x/text`, `golang.org/x/crypto`, `golang.org/x/mod`, `google.golang.org/grpc`, `github.com/sigstore/rekor`, `github.com/klauspost/compress`, `github.com/go-openapi/swag/yamlutils`, and `go.opentelemetry.io/otel/trace`). An unfiltered local Trivy v0.77 scan confirmed `0` vulnerabilities in `usr/local/bin/gh`, so all 43 Go/gh CLI IDs from the 2026-12-29 `.trivyignore` block were removed.
 
 The threat model owner must rerun Trivy after each npm, Node, or GitHub CLI update and remove individual suppressions as soon as the upstream bundle includes a fixed version. The current suppressions are dated 2026-12-29 and are not a permanent waiver.
 

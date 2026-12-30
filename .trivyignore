@@ -704,19 +704,18 @@ CVE-2026-42010
 # Acceptance date: 2026-05-30
 CVE-2026-42499
 
-# Accepted risk: residual vulnerabilities in upstream bundles after the
+# Accepted risk: residual vulnerabilities in npm's bundled packages after the
 # 2026-12-29 local image scan. The action's Octokit vulnerabilities were
-# remediated by installing current @octokit/auth-action and @octokit/rest.
-# These remaining findings are in npm's bundled packages or the Go modules
-# embedded in GitHub CLI 2.97.0; they cannot be patched independently here.
+# remediated by installing current @octokit/auth-action and @octokit/rest, and
+# the 43 GitHub CLI Go stdlib/module IDs previously listed here were resolved
+# by upgrading GitHub CLI from 2.97.0 to 2.108.0 (Go 1.27.5).
+# These remaining 28 findings are in npm's bundled packages (glob, minimatch,
+# postcss-selector-parser, tar); they cannot be patched independently here.
 # Recheck on every image dependency or GitHub CLI update and remove each ID
 # as soon as the upstream bundle contains its fixed version.
 # Acceptance date: 2026-12-29
-CVE-2026-111943
-CVE-2026-116591
 CVE-2026-118764
 CVE-2026-118773
-CVE-2026-128085
 CVE-2026-137196
 CVE-2026-140006
 CVE-2026-140118
@@ -743,43 +742,3 @@ CVE-2026-140250
 CVE-2026-140251
 CVE-2026-140252
 CVE-2026-144684
-CVE-2026-33818
-CVE-2026-39821
-CVE-2026-46600
-CVE-2026-56851
-CVE-2026-56853
-CVE-2026-56854
-CVE-2026-56855
-CVE-2026-56857
-CVE-2026-56858
-CVE-2026-56859
-CVE-2026-56860
-CVE-2026-56862
-CVE-2026-56864
-CVE-2026-56865
-CVE-2026-56866
-CVE-2026-78659
-CVE-2026-78660
-CVE-2026-78661
-CVE-2026-78662
-CVE-2026-78663
-CVE-2026-78667
-CVE-2026-78669
-CVE-2026-84303
-CVE-2026-84304
-CVE-2026-84445
-CVE-2026-85280
-CVE-2026-94439
-CVE-2026-94440
-CVE-2026-94448
-CVE-2026-97030
-CVE-2026-97031
-CVE-2026-97032
-CVE-2026-97044
-CVE-2026-97045
-CVE-2026-97047
-CVE-2026-97048
-CVE-2026-97049
-CVE-2026-97053
-CVE-2026-97054
-GO-2026-5932

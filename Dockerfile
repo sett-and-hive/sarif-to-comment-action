@@ -18,9 +18,9 @@ RUN apt-get update && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # 3. Install GitHub CLI (Direct Binary Download)
-# We update to 2.97.0 to include the latest GitHub CLI security fixes
-# and ensure the binary was compiled with a modern Go runtime (fixing stdlib CVEs).
-ARG GH_VERSION=2.97.0
+# We update to 2.108.0 to include the latest GitHub CLI security fixes
+# and ensure the binary was compiled with a modern Go runtime (Go 1.27.3+, fixing stdlib and Go module CVEs).
+ARG GH_VERSION=2.108.0
 # Download and verify GitHub CLI via published SHA256 checksums to reduce supply-chain risk.
 RUN set -e; \
     GH_BASE_URL="https://github.com/cli/cli/releases/download/v${GH_VERSION}"; \
