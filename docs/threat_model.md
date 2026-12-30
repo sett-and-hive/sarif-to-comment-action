@@ -2410,6 +2410,53 @@ This section documents specific security findings that have been analyzed, triag
   * [GHSA-vxpw-j846-p89q](https://github.com/advisories/GHSA-vxpw-j846-p89q)
   * [GitHub Issue #712](https://github.com/sett-and-hive/sarif-to-comment-action/issues/712)
 
+### Resolved Trivy Findings Audit — Issues #711, #714, #719–#748
+
+* **Component:** `app` container image (`node:26.14.0-trixie-slim`, Debian 13.8 + `apt-get upgrade -y`, `gh v2.97.0`, and `npm@latest`)
+* **Scanner:** Trivy
+* **Status:** **Resolved — Fixed Versions Installed (Not Suppressed)**
+* **Resolution Date:** 2026-12-29
+* **Summary:** All 32 open `[Trivy]` security issues outside open PR #798 (`#749`–`#768`) are already remediated on `main` (`e200b37`) by the `node:26.14.0-trixie-slim` base image, `apt-get update && apt-get upgrade -y`, `gh v2.97.0` (compiled with `go1.26.5`), and `npm install -g npm@latest --ignore-scripts`. Neither the latest Trivy CI scan on `main` (run `52673036106`, commit `e200b37`) nor an unfiltered local Trivy v0.77 scan (`--severity CRITICAL,HIGH,MEDIUM,LOW,UNKNOWN --ignore-unfixed`, no `.trivyignore`) reports any of these 32 CVEs. No `.trivyignore` entries were added.
+* **Cross-Reference:** The remaining 20 open `security` / `[Trivy]` issues (`#749`–`#768`) are covered by open PR #798 (`fix/issues-749-768`, upgrading GitHub CLI to `v2.108.0`). Note that `#714` (`CVE-2026-42504`) is a duplicate of `#763`, and is already fixed by `go1.26.5` in `gh v2.97.0` on `main` as well as `stdlib v1.27.5` in PR #798.
+
+| Issue | CVE ID | Package | Installed Version | Fixed Version / Advisory | Severity | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| #711 | CVE-2026-45447 | `libssl3t64` (`openssl`) | `3.5.10-1~deb13u1` | `3.5.6-1~deb13u2` | CRITICAL | Fixed on `main` |
+| #714 | CVE-2026-42504 | Go `stdlib` (`mime`) | `go1.26.5` (`gh v2.97.0`) | `1.25.11` / `1.26.4` | HIGH | Fixed on `main` (dup of #763) |
+| #719 | CVE-2026-53613 | `util-linux` (`mount`/`libmount`) | `2.41.5-0+deb13u1` | `2.41.5-0+deb13u1` (DSA-6442-1) | HIGH | Fixed on `main` |
+| #720 | CVE-2026-53614 | `util-linux` (`mount`/`libmount`) | `2.41.5-0+deb13u1` | `2.41.5-0+deb13u1` (DSA-6442-1) | HIGH | Fixed on `main` |
+| #721 | CVE-2026-5773 | `curl` / `libcurl4t64` | `8.14.1-2+deb13u7` | `8.14.1-2+deb13u4` | HIGH | Fixed on `main` |
+| #722 | CVE-2026-6276 | `curl` / `libcurl4t64` | `8.14.1-2+deb13u7` | Debian 13 security update | HIGH | Fixed on `main` |
+| #723 | CVE-2026-41992 | `gzip` | `1.13-1+deb13u1` | `1.13-1+deb13u1` | MEDIUM | Fixed on `main` |
+| #724 | CVE-2026-40355 | `libgssapi-krb5-2` (`krb5`) | `1.21.3-5+deb13u2` | `1.21.3-5+deb13u1` | MEDIUM | Fixed on `main` |
+| #725 | CVE-2026-86145 | `libpcre2-8-0` (`pcre2`) | `10.46-1~deb13u3` | `10.46-1~deb13u2` | HIGH | Fixed on `main` |
+| #726 | CVE-2026-89161 | `libpcre2-8-0` (`pcre2`) | `10.46-1~deb13u3` | Debian 13 security update | HIGH | Fixed on `main` |
+| #727 | CVE-2026-11822 | `libsqlite3-0` (`sqlite3`) | `3.46.1-7+deb13u2` | `3.46.1-7+deb13u2` | HIGH | Fixed on `main` |
+| #728 | CVE-2026-11824 | `libsqlite3-0` (`sqlite3`) | `3.46.1-7+deb13u2` | Debian 13 security update | HIGH | Fixed on `main` |
+| #729 | CVE-2026-55199 | `libssh2-1t64` (`libssh2`) | `1.11.1-1+deb13u2` | `1.11.1-1+deb13u1` | HIGH | Fixed on `main` |
+| #730 | CVE-2026-55200 | `libssh2-1t64` (`libssh2`) | `1.11.1-1+deb13u2` | Debian 13 security update | CRITICAL | Fixed on `main` |
+| #731 | CVE-2026-58050 | `libssh2-1t64` (`libssh2`) | `1.11.1-1+deb13u2` | `1.11.1-1+deb13u2` | HIGH | Fixed on `main` |
+| #732 | CVE-2026-7598 | `libssh2-1t64` (`libssh2`) | `1.11.1-1+deb13u2` | `1.11.1-1+deb13u1` | MEDIUM | Fixed on `main` |
+| #733 | CVE-2026-14456 | `libssl3t64` (`openssl`) | `3.5.10-1~deb13u1` | `3.5.7-1~deb13u2` | HIGH | Fixed on `main` |
+| #734 | CVE-2026-13221 | `perl-base` (`perl`) | `5.40.1-6+deb13u1` | `5.40.1-6+deb13u1` | CRITICAL | Fixed on `main` |
+| #735 | CVE-2026-42496 | `perl-base` (`Archive::Tar`) | `5.40.1-6+deb13u1` | Debian 13 security update | CRITICAL | Fixed on `main` |
+| #736 | CVE-2026-8376 | `perl-base` (`perl`) | `5.40.1-6+deb13u1` | Debian 13 security update | CRITICAL | Fixed on `main` |
+| #737 | CVE-2026-42497 | `perl-base` (`Archive::Tar`) | `5.40.1-6+deb13u1` | Debian 13 security update | HIGH | Fixed on `main` |
+| #738 | CVE-2026-48962 | `perl-base` (`IO::Compress`) | `5.40.1-6+deb13u1` | Debian 13 security update | HIGH | Fixed on `main` |
+| #739 | CVE-2026-57432 | `perl-base` (`perl`) | `5.40.1-6+deb13u1` | Debian 13 security update | HIGH | Fixed on `main` |
+| #740 | CVE-2026-57433 | `perl-base` (`Storable`) | `5.40.1-6+deb13u1` | Debian 13 security update | CRITICAL | Fixed on `main` |
+| #741 | CVE-2026-13149 | `brace-expansion` (npm bundle) | `5.0.12` | `5.0.7` | HIGH | Fixed on `main` |
+| #742 | CVE-2026-14257 | `brace-expansion` (npm bundle) | `5.0.12` | `5.0.8` | HIGH | Fixed on `main` |
+| #743 | CVE-2026-69152 | `brace-expansion` (npm bundle) | `5.0.12` | `5.0.9` | HIGH | Fixed on `main` |
+| #744 | CVE-2026-69192 | `ip-address` (npm bundle) | `10.7.5` | `10.3.1` | HIGH | Fixed on `main` |
+| #745 | CVE-2026-9496 | `pacote` (npm bundle) | `22.0.1` | `21.5.1` | HIGH | Fixed on `main` |
+| #746 | CVE-2026-59873 | `tar` (npm bundle) | `7.5.22` | `7.5.19` | CRITICAL | Fixed on `main` |
+| #747 | CVE-2026-59874 | `tar` (npm bundle) | `7.5.22` | `7.5.18` | HIGH | Fixed on `main` |
+| #748 | CVE-2026-73566 | `tar` (npm bundle) | `7.5.22` | `7.5.21` | HIGH | Fixed on `main` |
+
+* **Risk Assessment:** None in the current image for issues `#711`, `#714`, and `#719`–`#748`; all affected Debian, Go, and npm packages are at or above their patched versions, and Trivy reports `0` findings for them.
+* **Mitigation:** Maintain the `node:26.14.0-trixie-slim` base image, `apt-get update && apt-get upgrade -y`, checksum-verified GitHub CLI installation, and `npm install -g npm@latest --ignore-scripts` in `Dockerfile`.
+
 ### General Dependency Policy
 
 * **OS Level:** The container is built on `node:24.15.0-trixie-slim` to ensure the underlying Debian packages are on the latest stable channel (Debian 13/Trixie), minimizing system-level CVEs. An explicit `apt-get upgrade -y` command is run during build to apply all available security patches for system packages.
